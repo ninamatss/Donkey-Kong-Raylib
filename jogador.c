@@ -77,3 +77,16 @@ int subidaEscada (JOGADOR *player, char mapa[LIN][COL + 1]){
         return 0; //nao subiu
     }
 }
+
+int bateuInimigo(int linhaJog, int colunaJog, INIMIGO enemy[], int quantosIni)
+{
+    int i;
+    for (i = 0; i < quantosIni; i++)
+    {
+        if (enemy[i].linhaIni == linhaJog && enemy[i].colunaIni == colunaJog)
+        {
+            return 1; // Jogador bateu em um inimigo
+        }
+    }
+    return 0; // Jogador não bateu em nenhum inimigo
+}
