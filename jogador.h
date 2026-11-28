@@ -14,4 +14,3 @@ typedef struct{
 void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]);
 int encontraJogador (char mapa[LIN][COL + 1], JOGADOR *player);
 int subidaEscada (JOGADOR *player, char mapa[LIN][COL + 1]);
-int bateuInimigo(int linhaJog, int colunaJog, INIMIGO enemy[], int quantosIni)

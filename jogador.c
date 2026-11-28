@@ -3,18 +3,19 @@
 #include <string.h>
 #include <conio.h>
 #include "jogador.h"
+#include "mapa.h"
+
 
 //preciso considerar as plataformas aqui, pensar sobre
 void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]){
 
         switch (mov){ 
             case 'W': case 'w':
-                if (player->linhaJog > 0) && //so pode ir ate a pos 0 para ai andar mais uma casa
-                (mapa[player->linhaJog - 1][player->colunaJog] == 'Z') 
-                { 
-                player->linhaJog--;
-                imprimeMapa (player->linhaJog, player->colunaJog, mapa);}
-                else {
+                if (player->linhaJog > 0)
+                 {
+                    player->linhaJog--;
+                    imprimeMapa(player->linhaJog, player->colunaJog, mapa);
+                }else {
                     printf("Bateu na parede!\n");
                 }
                 break;
@@ -76,17 +77,4 @@ int subidaEscada (JOGADOR *player, char mapa[LIN][COL + 1]){
         printf("Bateu na parede!\n");
         return 0; //nao subiu
     }
-}
-
-int bateuInimigo(int linhaJog, int colunaJog, INIMIGO enemy[], int quantosIni)
-{
-    int i;
-    for (i = 0; i < quantosIni; i++)
-    {
-        if (enemy[i].linhaIni == linhaJog && enemy[i].colunaIni == colunaJog)
-        {
-            return 1; // Jogador bateu em um inimigo
-        }
-    }
-    return 0; // Jogador não bateu em nenhum inimigo
 }

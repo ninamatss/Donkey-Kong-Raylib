@@ -56,7 +56,6 @@ void moveInimigo(INIMIGO *enemy, char mapa[LIN][COL + 1]){
     
 }
 
-// se o jogador estiver na mesma posição que algum inimigo, retorna 1, caso contrário retorna 0
 int bateuInimigo(int linhaJog, int colunaJog, INIMIGO enemy[], int quantosIni)
 {
     int i;
@@ -69,5 +68,4 @@ int bateuInimigo(int linhaJog, int colunaJog, INIMIGO enemy[], int quantosIni)
     }
     return 0; // Jogador não bateu em nenhum inimigo
 }
-
 
