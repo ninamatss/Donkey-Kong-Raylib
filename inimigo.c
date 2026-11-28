@@ -3,6 +3,7 @@
 #include <string.h>
 #include <conio.h>
 #include "inimigo.h"
+#include "mapa.h"
 
 int contarInimigos(char mapa[LIN][COL + 1]){
     int i, j;
@@ -54,22 +55,19 @@ void moveInimigo(INIMIGO *enemy, char mapa[LIN][COL + 1]){
     }
     
 }
-// nao sei se faz sentido 
-/*void moveInimigo(int *linha, int *coluna, int *direcao, char mapa[LIN][COL + 1], );{
-    int novaColuna;
-    int linhaLimite = *linha + 1; //linha abaixo do inimigo
 
-    switch (*direcao){
-        case DIREITA 
-           novaColuna = *coluna + 1;
-           if(novaColuna < COL)
-              if(mapa[linhaLimite][novaColuna] == ' ' && mapa[*linha][novaColuna] == ' '){
-                 *coluna = novaColuna;
-                } else {
-                 *direcao = ESQUERDA;
-                }
-                break;  
+// se o jogador estiver na mesma posição que algum inimigo, retorna 1, caso contrário retorna 0
+int bateuInimigo(int linhaJog, int colunaJog, INIMIGO enemy[], int quantosIni)
+{
+    int i;
+    for (i = 0; i < quantosIni; i++)
+    {
+        if (enemy[i].linhaIni == linhaJog && enemy[i].colunaIni == colunaJog)
+        {
+            return 1; // Jogador bateu em um inimigo
         }
     }
-} */
+    return 0; // Jogador não bateu em nenhum inimigo
+}
+
 

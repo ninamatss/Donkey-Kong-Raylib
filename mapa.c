@@ -53,3 +53,7 @@ int carregaMapa(const char *arquivo, char mapa[LIN][COL + 1]){
         }
         printf ("\n"); }
     }
+
+    int limite (int l, int c){
+    return (l >= 0 && l < LIN && c >= 0 && c < COL); //retorna 1 se estiver dentro do mapa e 0 se estiver fora
+}
