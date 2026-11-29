@@ -46,7 +46,7 @@ void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]){
             default:
                 printf ("Movimento invalido!\n");
         
-     }
+            }
             printf ("Posicao atual do jogador [%d][%d]\n", player->linhaJog,player->colunaJog);
 
 }
@@ -67,14 +67,4 @@ int encontraJogador (char mapa[LIN][COL + 1], JOGADOR *player){
     return 0;
 }
 
-int subidaEscada (JOGADOR *player, char mapa[LIN][COL + 1]){
-    int linhaAux = player->linhaJog;
-    if (player->linhaJog > 0 && mapa[player->linhaJog - 1][player->colunaJog] == 'S'){ //so vai subir se tiver escada
-        player->linhaJog--;
-        return 1; //subiu com sucesso
-    }
-    else{
-        printf("Bateu na parede!\n");
-        return 0; //nao subiu
-    }
-}
+

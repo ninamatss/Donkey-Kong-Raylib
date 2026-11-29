@@ -9,7 +9,6 @@
 #define COL 30
 #define FDA EOF //final do arquivo
 
-int ehEscada(char mov);
 void reiniciaFase(char mapa[LIN][COL + 1], JOGADOR *player,INIMIGO enemy[], int quantosIni);
 int main()
 {
@@ -64,7 +63,26 @@ INIMIGO *enemy = malloc(quantosIni * sizeof(INIMIGO));
 
     do {
         mov = _getch(); //estudar mais sobre isso, outro dia vejo
-        movimentoJogador(&player, mov, mapa);
+
+                switch (mov) {
+            case 'W': case 'w':
+                if (!subidaEscada(&player, mapa))       // se não estava num S...
+                    movimentoJogador(&player, mov, mapa); // ...anda uma casa para cima
+                break;
+            case 'S': case 's':
+                if (!descidaEscada(&player, mapa))      // se não estava num D...
+                    movimentoJogador(&player, mov, mapa); // ...anda uma casa para baixo
+                break;
+            default:
+                movimentoJogador(&player, mov, mapa);
+        }
+
+        if (mapa[player.linhaJog][player.colunaJog] == 'F') { // chegou na porta
+            imprimeMapa(player.linhaJog, player.colunaJog, mapa);
+            printf("Voce ganhou!\n");
+            break; // sai do do...while
+        }
+        
         morreu = bateuInimigo(player.linhaJog, player.colunaJog, enemy, quantosIni);
 
         if(!morreu){// so move inimigos se o jogador nao tiver morrido
@@ -97,8 +115,5 @@ void reiniciaFase(char mapa[LIN][COL + 1], JOGADOR *player, INIMIGO enemy[], int
 }
 
 
-//ver se eh escada
-int ehEscada(char mov){
-    return (mov == 'H' || mov == 'h' || mov == 'S' || mov =='s' || mov == 'D' || mov == 'd');
-}
+
 

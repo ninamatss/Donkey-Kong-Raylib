@@ -88,3 +88,7 @@ int descidaEscada (JOGADOR *player, char mapa[LIN][COL + 1]){
     }
     return 0;
 }
+
+int ehEscada(char mov){
+    return (mov== 'H' || mov == 's' || mov == 'S' || mov == 'D' || mov == 'd');
+}
