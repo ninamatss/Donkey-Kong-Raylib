@@ -6,52 +6,43 @@
 #include "mapa.h"
 
 
-//preciso considerar as plataformas aqui, pensar sobre
-void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]){
+// Retorna 1 se o jogador pode ir para a posicao (l, c)
+int podeAndar(char mapa[LIN][COL + 1], int l, int c){
+    int pode = 0; // comeca como "nao pode"
 
-        switch (mov){ 
-            case 'W': case 'w':
-                if (player->linhaJog > 0)
-                 {
-                    player->linhaJog--;
-                    imprimeMapa(player->linhaJog, player->colunaJog, mapa);
-                }else {
-                    printf("Bateu na parede!\n");
-                }
-                break;
-            case 'S': case 's':
-                if (player->linhaJog < 29){//so pode ir ate a pos 29 para ai andar mais uma casa
-                player->linhaJog++;}
-                else{
-                    printf("Bateu na parede!\n");
-                }
-                imprimeMapa (player->linhaJog, player->colunaJog, mapa);
-                break;
-            case 'A': case 'a':
-                if (player->colunaJog > 0){
-                player->colunaJog--;}
-                else{
-                    printf("Bateu na parede!\n");
-                }
-                imprimeMapa (player->linhaJog, player->colunaJog, mapa);
-                break;
-            case 'D':case 'd':
-                if (player->colunaJog < 29){
-                player->colunaJog++;}
-                else{
-                    printf("Bateu na parede!\n");
-                    }
-                imprimeMapa (player->linhaJog, player->colunaJog, mapa);
-                break;
-            default:
-                printf ("Movimento invalido!\n");
-        
+    if (limite(l, c) && limite(l + 1, c)){          // dentro do mapa
+        if (mapa[l][c] != 'Z'){                     // nao atravessa plataforma
+            if (mapa[l + 1][c] == 'Z' || mapa[l + 1][c] == 'H'){ // tem apoio
+                pode = 1;
             }
-            printf ("Posicao atual do jogador [%d][%d]\n", player->linhaJog,player->colunaJog);
+        }
+    }
 
+    return pode;
+}
+
+// Faz o movimento horizontal do jogador.
+void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]){
+    switch (mov){ // escolhe a direcao de acordo com a tecla
+        case 'A': case 'a': // esquerda (maiuscula ou minuscula)
+            // testa a mesma linha, uma coluna antes
+            if (podeAndar(mapa, player->linhaJog, player->colunaJog - 1)){
+                player->colunaJog--; // anda uma coluna para a esquerda
+            }
+            break; // sai do switch
+        case 'D': case 'd': // direita (maiuscula ou minuscula)
+            // testa a mesma linha, uma coluna depois
+            if (podeAndar(mapa, player->linhaJog, player->colunaJog + 1)){
+                player->colunaJog++; // anda uma coluna para a direita
+            }
+            break;
+    } // qualquer outra tecla nao move o jogador
 }
 
 
+
+// Procura a posicao inicial do jogador (letra P) no mapa.
+// Retorna 1 se encontrou e 0 se nao encontrou.
 int encontraJogador (char mapa[LIN][COL + 1], JOGADOR *player){
     int i, j;
     for (i=0; i<LIN; i++){

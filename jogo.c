@@ -65,17 +65,15 @@ INIMIGO *enemy = malloc(quantosIni * sizeof(INIMIGO));
         mov = _getch(); //estudar mais sobre isso, outro dia vejo
 
                 switch (mov) {
-            case 'W': case 'w':
-                if (!subidaEscada(&player, mapa))       // se não estava num S...
-                    movimentoJogador(&player, mov, mapa); // ...anda uma casa para cima
-                break;
-            case 'S': case 's':
-                if (!descidaEscada(&player, mapa))      // se não estava num D...
-                    movimentoJogador(&player, mov, mapa); // ...anda uma casa para baixo
-                break;
-            default:
-                movimentoJogador(&player, mov, mapa);
-        }
+                    case 'W': case 'w':
+                        subidaEscada(&player, mapa);
+                    break;
+    case 'S': case 's':
+        descidaEscada(&player, mapa);
+        break;
+    default:
+        movimentoJogador(&player, mov, mapa);
+}
 
         if (mapa[player.linhaJog][player.colunaJog] == 'F') { // chegou na porta
             imprimeMapa(player.linhaJog, player.colunaJog, mapa);
@@ -113,7 +111,6 @@ void reiniciaFase(char mapa[LIN][COL + 1], JOGADOR *player, INIMIGO enemy[], int
     encontraJogador(mapa, player);
     encontraInimigo(mapa, quantosIni, enemy);
 }
-
 
 
 
