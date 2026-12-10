@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "desenho.h"
+
 #define TAM_FONTE_INFO 20   // tamanho da fonte do texto de tempo e fase
 #define MARGEM_INFO 10      // distancia do texto ate a borda da janela
 #define TAM_FONTE_TITULO 40       // tamanho da fonte do titulo dos menus
@@ -16,6 +17,19 @@
 #define COLUNA_TEMPO 430          // onde fica o tempo
 #define DISTANCIA_RODAPE 60       // distancia do aviso "ENTER para voltar" ate o fim da tela
 
+#define ESPACO_LINHAS_INFO 5      // espaco entre a linha da fase e a do tempo
+#define FOLGA_PLATAFORMA 4        // a plataforma e um pouco mais baixa que a casa
+#define MARGEM_ESCADA 4           // distancia do trilho da escada ate a borda da casa
+#define LARGURA_TRILHO 2          // espessura dos trilhos e do degrau da escada
+#define MARGEM_INIMIGO 2          // o circulo do inimigo fica um pouco menor que a casa
+#define MARGEM_PORTA 3            // distancia da porta ate as laterais da casa
+#define MARGEM_JOGADOR_X 3        // distancia do jogador ate as laterais da casa
+#define MARGEM_JOGADOR_Y 2        // distancia do jogador ate o topo da casa
+
+#define LARGURA_CAIXA_NOME 300    // largura da caixa onde o nome aparece
+#define ALTURA_CAIXA_NOME 40      // altura da caixa onde o nome aparece
+#define MARGEM_TEXTO_CAIXA 8      // distancia do nome ate a borda da caixa
+#define ESPESSURA_CAIXA 2         // espessura da borda da caixa
 
 void desenhaJogo(char mapa[LIN][COL + 1], int linhaJog, int colunaJog){
     int i, j, t = TAM_CELULA;
@@ -23,25 +37,26 @@ void desenhaJogo(char mapa[LIN][COL + 1], int linhaJog, int colunaJog){
         for (j = 0; j < COL; j++){
             int x = j * t, y = i * t; // coluna vira x, linha vira y
             char c = mapa[i][j];
-            if (c == 'Z') DrawRectangle(x, y, t, t - 4, MAROON); // plataforma
-            if (ehEscada(c)){                                    // escada
-                DrawRectangle(x + 4, y, 2, t, SKYBLUE);
-                DrawRectangle(x + t - 6, y, 2, t, SKYBLUE);
-                DrawRectangle(x + 4, y + t/2, t - 8, 2, SKYBLUE);
+            if (c == 'Z') DrawRectangle(x, y, t, t - FOLGA_PLATAFORMA, MAROON); // plataforma
+            if (ehEscada(c)){                                    // escada: dois trilhos e um degrau
+                DrawRectangle(x + MARGEM_ESCADA, y, LARGURA_TRILHO, t, SKYBLUE);
+                DrawRectangle(x + t - MARGEM_ESCADA - LARGURA_TRILHO, y, LARGURA_TRILHO, t, SKYBLUE);
+                DrawRectangle(x + MARGEM_ESCADA, y + t/2, t - 2 * MARGEM_ESCADA, LARGURA_TRILHO, SKYBLUE);
             }
-            if (c == 'E') DrawCircle(x + t/2, y + t/2, t/2 - 2, ORANGE); // inimigo
-            if (c == 'F') DrawRectangle(x + 3, y, t - 6, t, GREEN);      // porta
+            if (c == 'E') DrawCircle(x + t/2, y + t/2, t/2 - MARGEM_INIMIGO, ORANGE);        // inimigo
+            if (c == 'F') DrawRectangle(x + MARGEM_PORTA, y, t - 2 * MARGEM_PORTA, t, GREEN); // porta
         }
     }
     // jogador
-    DrawRectangle(colunaJog * t + 3, linhaJog * t + 2, t - 6, t - 2, BLUE);
+    DrawRectangle(colunaJog * t + MARGEM_JOGADOR_X, linhaJog * t + MARGEM_JOGADOR_Y,
+                  t - 2 * MARGEM_JOGADOR_X, t - MARGEM_JOGADOR_Y, BLUE);
 }
 
 // Escreve a fase atual e o tempo decorrido no canto superior esquerdo
-void desenhaTempoFase(int fase, float tempo)
+void desenhaTempoFase(int fase, double tempo)
 {
     DrawText(TextFormat("Fase: %d", fase), MARGEM_INFO, MARGEM_INFO, TAM_FONTE_INFO, WHITE);
-    DrawText(TextFormat("Tempo: %.1f s", tempo), MARGEM_INFO, MARGEM_INFO + TAM_FONTE_INFO + 5, TAM_FONTE_INFO, WHITE);
+    DrawText(TextFormat("Tempo: %.1f s", tempo), MARGEM_INFO, MARGEM_INFO + TAM_FONTE_INFO + ESPACO_LINHAS_INFO, TAM_FONTE_INFO, WHITE);
 }
 
 // Desenha um menu centralizado: um titulo e uma lista de opcoes.
@@ -93,6 +108,62 @@ void desenhaRanking(TIPO_PLACAR ranking[], int qtdeRegistros){
     }
 
     // aviso no rodape, centralizado
+    DrawText(rodape, (largura - MeasureText(rodape, TAM_FONTE_OPCAO)) / 2,
+             GetScreenHeight() - DISTANCIA_RODAPE, TAM_FONTE_OPCAO, GRAY);
+}
+
+// Tela de fim de jogo: mostra se venceu ou perdeu.
+// Na vitoria mostra o tempo e avisa se ele entrou no ranking.
+void desenhaFim(int venceu, double tempo, int entrouRanking){
+    int largura = GetScreenWidth();
+    int yTitulo = GetScreenHeight() / 4;
+    int y = yTitulo + DISTANCIA_TITULO;  // linha logo abaixo do titulo
+    const char *titulo;
+    const char *rodape = "ENTER para continuar";
+    const char *texto;
+    Color corTitulo;
+
+    if (venceu){
+        titulo = "VOCE VENCEU!";
+        corTitulo = GREEN;
+    } else {
+        titulo = "GAME OVER";
+        corTitulo = RED;
+    }
+    DrawText(titulo, (largura - MeasureText(titulo, TAM_FONTE_TITULO)) / 2,
+             yTitulo, TAM_FONTE_TITULO, corTitulo);
+
+    if (venceu){
+        texto = TextFormat("Tempo: %.1f s", tempo);
+        DrawText(texto, (largura - MeasureText(texto, TAM_FONTE_OPCAO)) / 2, y, TAM_FONTE_OPCAO, WHITE);
+
+        if (entrouRanking){
+            texto = "Seu tempo entrou no ranking!";
+            y += ESPACO_OPCOES;
+            DrawText(texto, (largura - MeasureText(texto, TAM_FONTE_OPCAO)) / 2, y, TAM_FONTE_OPCAO, YELLOW);
+        }
+    }
+
+    DrawText(rodape, (largura - MeasureText(rodape, TAM_FONTE_OPCAO)) / 2,
+             GetScreenHeight() - DISTANCIA_RODAPE, TAM_FONTE_OPCAO, GRAY);
+}
+
+// Tela para digitar o nome: mostra o que ja foi digitado dentro de uma caixa.
+void desenhaNome(const char *nome){
+    int largura = GetScreenWidth();
+    int yTitulo = GetScreenHeight() / 4;
+    int xCaixa = (largura - LARGURA_CAIXA_NOME) / 2;     // caixa centralizada
+    int yCaixa = yTitulo + DISTANCIA_TITULO;
+    const char *titulo = "DIGITE SEU NOME";
+    const char *rodape = "ENTER para salvar";
+
+    DrawText(titulo, (largura - MeasureText(titulo, TAM_FONTE_TITULO)) / 2,
+             yTitulo, TAM_FONTE_TITULO, WHITE);
+
+    DrawRectangleLinesEx((Rectangle){xCaixa, yCaixa, LARGURA_CAIXA_NOME, ALTURA_CAIXA_NOME},
+                         ESPESSURA_CAIXA, YELLOW);
+    DrawText(nome, xCaixa + MARGEM_TEXTO_CAIXA, yCaixa + MARGEM_TEXTO_CAIXA, TAM_FONTE_OPCAO, WHITE);
+
     DrawText(rodape, (largura - MeasureText(rodape, TAM_FONTE_OPCAO)) / 2,
              GetScreenHeight() - DISTANCIA_RODAPE, TAM_FONTE_OPCAO, GRAY);
 }
