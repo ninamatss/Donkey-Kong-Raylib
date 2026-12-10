@@ -1,21 +1,21 @@
-#ifndef DESENHO_H   // protecao contra inclusao repetida
-#define DESENHO_H
+#ifndef DESENHO_H  // protecao contra inclusao repetida
+#define DESENHO_H // define agora e le o resto do arquivo
 
-#include "raylib.h"   // pro tipo Texture2D (imagem carregada)
-#include "mapa.h"
-#include "ranking.h"  // traz a struct TIPO_PLACAR
-#include "jogador.h"  // traz a struct JOGADOR
-#include "inimigo.h"  // traz a struct INIMIGO
+#include "raylib.h" // pro tipo Texture2D (imagem carregada)
+#include "mapa.h" // traz LIN e COL
+#include "ranking.h" // traz a struct TIPO_PLACAR
+#include "jogador.h" // traz a struct JOGADOR
+#include "inimigo.h" // traz a struct INIMIGO
 
 #define TAM_CELULA 22 // tamanho de cada casa, em pixels
 
 // imagens do jogo. cada PNG e uma tira com os quadros da animacao um do lado do outro
 typedef struct {
-    Texture2D gatoParado;    // gato parado
-    Texture2D gatoCorrendo;  // gato andando
-    Texture2D ratoBranco;    // ratos de numero par
-    Texture2D ratoCanela;    // ratos de numero impar
-    Texture2D peixe;         // fica no lugar da porta (F)
+    Texture2D gatoParado;  // gato parado
+    Texture2D gatoCorrendo; // gato andando
+    Texture2D ratoBranco; // ratos de numero par
+    Texture2D ratoCanela; // ratos de numero impar
+    Texture2D peixe; // fica no lugar da porta (F)
 } SPRITES;
 
 void carregaSprites(SPRITES *s);  // carrega os PNGs (depois do InitWindow)

@@ -3,7 +3,6 @@
 #include <string.h>
 #include "ranking.h"
 
-
 // abre o placar.bin e le ate 10 resultados.
 // o fread copia os bytes do arquivo direto para o vetor de structs.
 // se o arquivo ainda nao existe, o ranking so comeca vazio (devolve 0).

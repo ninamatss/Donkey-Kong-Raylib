@@ -4,7 +4,7 @@
 #include<stdio.h>
 #include<stdlib.h>
 
-#define TAM_NOME 20
+#define TAM_NOME 20 // tamanho do nome do jogador (incluindo o '\0')
 #define TAM_RANKING 10 //placar guarda os 10 melhores
 
 typedef struct {

@@ -4,7 +4,7 @@
 #include "mapa.h"
 
 int carregaMapa(const char *arquivo, char mapa[LIN][COL + 1]){
-    FILE *m = fopen(arquivo, "r"); // Abre o arquivo para leitura ("r"). Se nao achar, fopen devolve NULL.
+    FILE *m = fopen(arquivo, "r"); // Abre o arquivo para leitura. Se nao achar, fopen devolve NULL.
     int i,j;
     int c = ' '; // fgetc so devolve inteiros, entao precisamos de um inteiro para armazenar o caractere lido do arquivo
 
@@ -44,6 +44,6 @@ int limite (int l, int c){
     return (l >= 0 && l < LIN && c >= 0 && c < COL); //retorna 1 se estiver dentro do mapa e 0 se estiver fora
 }
 
-int ehEscada(char c){
+int ehEscada(char c){ // so verifica se o caractere eh uma escada (S, D ou H)
     return (c == 'H' || c == 'S' || c == 'D');
 }
