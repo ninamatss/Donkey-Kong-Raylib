@@ -1,6 +1,4 @@
-#include "raylib.h"
-#include "desenho.h"
-
+#include "desenho.h"  // ja inclui a raylib
 #define TAM_FONTE_INFO 20   // tamanho da fonte do texto de tempo e fase
 #define MARGEM_INFO 10      // distancia do texto ate a borda da janela
 #define TAM_FONTE_TITULO 40       // tamanho da fonte do titulo dos menus
@@ -31,8 +29,85 @@
 #define MARGEM_TEXTO_CAIXA 8      // distancia do nome ate a borda da caixa
 #define ESPESSURA_CAIXA 2         // espessura da borda da caixa
 
-void desenhaJogo(char mapa[LIN][COL + 1], int linhaJog, int colunaJog){
+#define TAM_BASE_SPRITE 16        // quanto menor, maiores ficam o gato e os ratos
+#define TAM_BASE_PEIXE 40        // tamanho do peixe: quanto maior o numero, menor ele fica (76 = cabe numa casa)
+#define TEMPO_QUADRO 0.12f        // quanto tempo cada quadro da animacao aparece (maior = animacao mais lenta)
+
+// imagens que baixamos do itch.io (Carysaurus), ficam na pasta sprites do lado do .exe
+#define ARQUIVO_GATO_PARADO "sprites/OrangeTabby-Idle.png"
+#define ARQUIVO_GATO_CORRENDO "sprites/OrangeTabby-Run.png"
+#define ARQUIVO_RATO_BRANCO "sprites/Rat-White-Walk.png"
+#define ARQUIVO_RATO_CANELA "sprites/Rat-Cinnamon-Walk.png"
+#define ARQUIVO_PEIXE "sprites/Salmon.png" // peixe que baixamos
+#define PEIXE_PARADO 1            // o peixe nao muda de lado, entao a direcao e sempre a mesma
+
+
+// carrega as imagens. tem que ser depois do InitWindow, senao a raylib nao consegue
+void carregaSprites(SPRITES *s){
+    s->gatoParado = LoadTexture(ARQUIVO_GATO_PARADO);
+    s->gatoCorrendo = LoadTexture(ARQUIVO_GATO_CORRENDO);
+    s->ratoBranco = LoadTexture(ARQUIVO_RATO_BRANCO);
+    s->ratoCanela = LoadTexture(ARQUIVO_RATO_CANELA);
+    s->peixe = LoadTexture(ARQUIVO_PEIXE);
+}
+
+// devolve a memoria das imagens, a gente chama antes do CloseWindow
+void descarregaSprites(SPRITES *s){
+    UnloadTexture(s->gatoParado);
+    UnloadTexture(s->gatoCorrendo);
+    UnloadTexture(s->ratoBranco);
+    UnloadTexture(s->ratoCanela);
+    UnloadTexture(s->peixe);
+}
+
+// desenha um quadro da animacao na casa (linha, coluna).
+// cada PNG e uma tira com os quadros um do lado do outro, e todos sao quadrados,
+// entao a altura da imagem e o tamanho de um quadro e largura / altura = quantos quadros tem.
+// se a largura nao for multiplo da altura, nao e uma tira: e uma imagem sozinha (tipo o salmao),
+// ai a gente usa ela inteira, sem animacao.
+// se a direcao for -1 a largura da origem fica negativa e a raylib desenha espelhado,
+// assim o bicho vira pro lado que esta andando.
+// o desenho fica no meio da casa e com os pes em cima da plataforma.
+// tamBase diz quantos px do desenho cabem em uma casa (assim o peixe pode ter tamanho proprio).
+// devolve 0 se a imagem nao carregou (tipo se faltar o PNG na pasta)
+int desenhaQuadro(Texture2D tira, int linha, int coluna, int direcao, float tempoAnimacao, int tamBase){
+    int larguraQuadro, alturaQuadro, qtdeQuadros, quadro;
+    float larguraTela, alturaTela;
+    Rectangle origem, destino;
+
+    if (tira.id == 0) return 0; // sem imagem, nao desenha nada
+
+    alturaQuadro = tira.height;
+    if (tira.width % tira.height == 0){
+        larguraQuadro = tira.height; // tira de quadros quadrados
+    } else {
+        larguraQuadro = tira.width;  // imagem sozinha: usa ela inteira
+    }
+    qtdeQuadros = tira.width / larguraQuadro;
+    quadro = (int)(tempoAnimacao / TEMPO_QUADRO) % qtdeQuadros; // o % faz voltar pro primeiro quadro no fim
+
+    // regra de tres pra ficar do tamanho certo na casa (sem achatar a imagem)
+    larguraTela = larguraQuadro * (float)TAM_CELULA / tamBase;
+    alturaTela = alturaQuadro * (float)TAM_CELULA / tamBase;
+
+    origem = (Rectangle){quadro * larguraQuadro, 0, larguraQuadro * direcao, alturaQuadro};
+    destino = (Rectangle){coluna * TAM_CELULA + (TAM_CELULA - larguraTela) / 2, // no meio da casa
+                          (linha + 1) * TAM_CELULA - alturaTela,                // pes no fundo da casa (em cima da plataforma)
+                          larguraTela, alturaTela};
+    DrawTexturePro(tira, origem, destino, (Vector2){0, 0}, 0, WHITE);
+    return 1;
+}
+
+// desenha o mapa (plataformas, escadas e porta), depois os ratos e por ultimo o gato.
+// o player vem por copia porque aqui a gente so le os dados dele.
+// os sprites vem por endereco (ponteiro) pra nao copiar a struct inteira todo quadro.
+// se alguma imagem nao carregar, desenha o quadrado/circulo que tinha antes
+void desenhaJogo(char mapa[LIN][COL + 1], JOGADOR player, INIMIGO enemy[], int quantosIni,
+                 SPRITES *s, float tempoAnimacao){
     int i, j, t = TAM_CELULA;
+    Texture2D rato, gato;
+
+    // mapa. os inimigos nao sao desenhados aqui, e sim pelo vetor la embaixo
     for (i = 0; i < LIN; i++){
         for (j = 0; j < COL; j++){
             int x = j * t, y = i * t; // coluna vira x, linha vira y
@@ -43,13 +118,37 @@ void desenhaJogo(char mapa[LIN][COL + 1], int linhaJog, int colunaJog){
                 DrawRectangle(x + t - MARGEM_ESCADA - LARGURA_TRILHO, y, LARGURA_TRILHO, t, SKYBLUE);
                 DrawRectangle(x + MARGEM_ESCADA, y + t/2, t - 2 * MARGEM_ESCADA, LARGURA_TRILHO, SKYBLUE);
             }
-            if (c == 'E') DrawCircle(x + t/2, y + t/2, t/2 - MARGEM_INIMIGO, ORANGE);        // inimigo
-            if (c == 'F') DrawRectangle(x + MARGEM_PORTA, y, t - 2 * MARGEM_PORTA, t, GREEN); // porta
+            if (c == 'F'){ // porta: agora e o peixe que o gato tem que pegar
+                if (!desenhaQuadro(s->peixe, i, j, PEIXE_PARADO, tempoAnimacao, TAM_BASE_PEIXE)){
+                    DrawRectangle(x + MARGEM_PORTA, y, t - 2 * MARGEM_PORTA, t, GREEN); // sem imagem: o retangulo verde de antes
+                }
+            }
         }
     }
-    // jogador
-    DrawRectangle(colunaJog * t + MARGEM_JOGADOR_X, linhaJog * t + MARGEM_JOGADOR_Y,
-                  t - 2 * MARGEM_JOGADOR_X, t - MARGEM_JOGADOR_Y, BLUE);
+
+    // ratos: par e branco, impar e canela, e cada um vira pro lado que esta indo
+    for (i = 0; i < quantosIni; i++){
+        if (i % 2 == 0){
+            rato = s->ratoBranco;
+        } else {
+            rato = s->ratoCanela;
+        }
+        if (!desenhaQuadro(rato, enemy[i].linhaIni, enemy[i].colunaIni, enemy[i].direcao, tempoAnimacao, TAM_BASE_SPRITE)){
+            DrawCircle(enemy[i].colunaIni * t + t/2, enemy[i].linhaIni * t + t/2,
+                       t/2 - MARGEM_INIMIGO, ORANGE); // sem imagem: o circulo laranja de antes
+        }
+    }
+
+    // gato: se esta andando usa a animacao de correr, senao a de parado
+    if (player.andando){
+        gato = s->gatoCorrendo;
+    } else {
+        gato = s->gatoParado;
+    }
+    if (!desenhaQuadro(gato, player.linhaJog, player.colunaJog, player.direcao, tempoAnimacao, TAM_BASE_SPRITE)){
+        DrawRectangle(player.colunaJog * t + MARGEM_JOGADOR_X, player.linhaJog * t + MARGEM_JOGADOR_Y,
+                      t - 2 * MARGEM_JOGADOR_X, t - MARGEM_JOGADOR_Y, BLUE); // sem imagem: o quadrado azul de antes
+    }
 }
 
 // Escreve a fase atual e o tempo decorrido no canto superior esquerdo

@@ -24,12 +24,14 @@ int podeAndar(char mapa[LIN][COL + 1], int l, int c){
 void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]){
     switch (mov){ // escolhe a direcao de acordo com a tecla
         case 'A': case 'a': // esquerda (maiuscula ou minuscula)
+            player->direcao = -1; // vira o gato pra esquerda
             // testa a mesma linha, uma coluna antes
             if (podeAndar(mapa, player->linhaJog, player->colunaJog - 1)){
                 player->colunaJog--; // anda uma coluna para a esquerda
             }
             break; // sai do switch
         case 'D': case 'd': // direita (maiuscula ou minuscula)
+            player->direcao = 1;  // vira o gato pra direita
             // testa a mesma linha, uma coluna depois
             if (podeAndar(mapa, player->linhaJog, player->colunaJog + 1)){
                 player->colunaJog++; // anda uma coluna para a direita
@@ -37,6 +39,8 @@ void movimentoJogador (JOGADOR *player, char mov, char mapa [LIN][COL + 1]){
             break;
     } // qualquer outra tecla nao move o jogador
 }
+
+
 
 // Procura a posicao inicial do jogador (letra P) no mapa.
 // Retorna 1 se encontrou e 0 se nao encontrou.
@@ -47,7 +51,9 @@ int encontraJogador (char mapa[LIN][COL + 1], JOGADOR *player){
             if (mapa[i][j] == 'P'){
                 player->linhaJog = i;
                 player->colunaJog = j;
-                player->estado = JOGADOR_ATIVO; // comeca a fase vivo
+                player->estado = JOGADOR_ATIVO; //comeca a fase vivo
+                player->direcao = 1;            //comeca virado pra direita
+                player->andando = 0;            //e parado
                 mapa[i][j] = ' '; //apaga o jogador do mapa e permite que ele se movimente
                 return 1;
             }
@@ -85,5 +91,4 @@ int descidaEscada (JOGADOR *player, char mapa[LIN][COL + 1]){
     }
     return 0;
 }
-
 

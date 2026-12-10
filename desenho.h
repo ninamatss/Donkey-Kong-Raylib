@@ -1,11 +1,27 @@
-#ifndef DESENHO_H // protecao contra inclusao repetida: se DESENHO_H ainda nao existe
-#define DESENHO_H // define agora e le o resto do arquivo
+#ifndef DESENHO_H   // protecao contra inclusao repetida
+#define DESENHO_H
 
-#include "ranking.h"  // traz a struct TIPO_PLACAR
+#include "raylib.h"   // pro tipo Texture2D (imagem carregada)
 #include "mapa.h"
+#include "ranking.h"  // traz a struct TIPO_PLACAR
+#include "jogador.h"  // traz a struct JOGADOR
+#include "inimigo.h"  // traz a struct INIMIGO
+
 #define TAM_CELULA 22 // tamanho de cada casa, em pixels
 
-void desenhaJogo(char mapa[LIN][COL + 1], int linhaJog, int colunaJog);// desenha o mapa inteiro (plataformas, escadas, inimigos, porta) e o jogador
+// imagens do jogo. cada PNG e uma tira com os quadros da animacao um do lado do outro
+typedef struct {
+    Texture2D gatoParado;    // gato parado
+    Texture2D gatoCorrendo;  // gato andando
+    Texture2D ratoBranco;    // ratos de numero par
+    Texture2D ratoCanela;    // ratos de numero impar
+    Texture2D peixe;         // fica no lugar da porta (F)
+} SPRITES;
+
+void carregaSprites(SPRITES *s);  // carrega os PNGs (depois do InitWindow)
+void descarregaSprites(SPRITES *s);// libera as imagens (antes do CloseWindow)
+void desenhaJogo(char mapa[LIN][COL + 1], JOGADOR player, INIMIGO enemy[], int quantosIni,
+                 SPRITES *s, float tempoAnimacao);// desenha o mapa, os inimigos e o jogador
 void desenhaTempoFase(int fase, double tempo);// escreve a fase atual e o tempo de jogo no canto superior esquerdo
 void desenhaMenu(const char *titulo, const char *opcoes[], int qtdeOpcoes, int selecionada);// desenha um menu centralizado com titulo e opcoes, destacando a selecionada
 void desenhaRanking(TIPO_PLACAR ranking[], int qtdeRegistros);// desenha a tela de ranking com os resultados salvos
